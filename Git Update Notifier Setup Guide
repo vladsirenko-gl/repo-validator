@@ -1,0 +1,84 @@
+Step 1: Save the Scripts
+Create a dedicated directory for the scripts:
+
+mkdir -p ~/code/repo-validator
+
+Save the check_git_updates.sh script to ~/code/repo-validator/check_git_updates.sh.
+
+Save the run_git_updates.sh script to ~/code/repo-validator/run_git_updates.sh.
+
+Make both scripts executable:
+
+chmod +x ~/code/repo-validator/check_git_updates.sh
+chmod +x ~/code/repo-validator/run_git_updates.sh
+
+Step 2: Create Your Repository List
+Create a text file that will list the paths to the Git repositories you want to monitor.
+
+touch ~/code/repo-validator/repos.txt
+
+Open this file in a text editor and add the full paths to your local repositories, one per line. For example:
+
+~/projects/my-awesome-project
+~/dev/dotfiles
+/Users/your_username/work/company-repo
+
+Step 3: Set Up the Background Service (launchd)
+Save the com.user.gitupdates.plist file to your LaunchAgents directory: ~/Library/LaunchAgents/com.user.gitupdates.plist.
+
+Crucially, you must edit this file and change /Users/your_username/ to your actual home directory path. You can find your username by running the whoami command in your terminal.
+
+Load and start the service. This tells macOS to run your script every hour as defined in the file.
+
+launchctl load ~/Library/LaunchAgents/com.user.gitupdates.plist
+launchctl start com.user.gitupdates
+
+You can run the checker manually at any time by executing ~/code/repo-validator/check_git_updates.sh.
+
+Step 4: Integrate with Starship
+Now, let's get the visual indicator in your prompt.
+
+Open your Starship configuration file: ~/.config/starship.toml.
+
+Add the following [custom.git_updates] module. I recommend placing it somewhere in the format string where you want the icon to appear, for example, before [directory].
+
+# In the [custom] section of your starship.toml
+[custom.git_updates]
+command = "cat ~/code/repo-validator/updates_pending.txt"
+when = "test -f ~/code/repo-validator/updates_pending.txt"
+format = "[$output](bold green) \uea62"
+description = "Indicates when monitored git repos have upstream updates"
+
+Save the starship.toml file. Your prompt will now automatically show the indicator whenever the background script detects available updates in your specified repositories.
+
+Step 6: Verification and Troubleshooting
+Your setup is complete! Here’s how to check if it's working and what to do if it's not. 🧐
+
+Manual Test
+To test the system without waiting for the background service, run the checker script manually:
+
+Bash
+
+~/.config/git-update-checker/check_git_updates.sh
+If one of your monitored repositories has remote updates, this command will create the status.txt file, and the icon should appear in your prompt immediately. If there are no updates, it will remove the file, and the icon will disappear.
+
+Troubleshooting
+Icon Not Showing:
+
+Run the manual test above to see if it creates the status file.
+
+Check the contents of the status file: cat ~/.config/git-update-checker/status.txt. It should contain the icon.
+
+Verify that $custom.git_updates is in the main format string in starship.toml.
+
+Ensure the paths in all scripts and the com.user.gitupdates.plist file are correct. Remember to use the full path to your home directory in the .plist file (e.g., /Users/yourname), not ~.
+
+Background Service Not Running:
+
+Check if the launchd service is loaded: launchctl list | grep gitupdates.
+
+If you get no output, try loading it again: launchctl load ~/Library/LaunchAgents/com.user.gitupdates.plist.
+
+Check for errors during the last run by inspecting the log files defined in your .plist file.
+
+Once everything is configured, the launchd service will quietly check for updates every hour, and the icon will appear in your prompt as a helpful, unobtrusive reminder to pull changes. ✨

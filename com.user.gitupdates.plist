@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.user.gitupdates</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/bash</string>
+        <!-- IMPORTANT: Make sure this path points to where you saved the script -->
+        <string>/Users/vlad/code/repo-validator/check_git_updates.sh</string>
+    </array>
+    <key>StartInterval</key>
+    <!-- The interval is in seconds. 3600 seconds = 1 hour -->
+    <integer>3600</integer>
+    <key>StandardOutPath</key>
+    <string>/tmp/com.user.gitupdates.stdout.log</string>
+    <key>StandardErrorPath</key>
+    <string>/tmp/com.user.gitupdates.stderr.log</string>
+</dict>
+</plist>

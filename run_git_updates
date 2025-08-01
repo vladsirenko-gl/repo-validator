@@ -1,0 +1,61 @@
+#!/bin/bash
+
+PENDING_UPDATES_FILE="$HOME/code/repo-validator/updates_pending.txt"
+
+if [ ! -s "$PENDING_UPDATES_FILE" ]; then
+    echo "✅ All repositories are up-to-date."
+    exit 0
+fi
+
+# Read the repo paths into a bash array
+# mapfile -t repos < "$PENDING_UPDATES_FILE"
+repos=()
+while IFS= read -r line; do
+    repos+=("$line")
+done < "$PENDING_UPDATES_FILE"
+
+echo "Repositories with pending updates:"
+PS3="Enter the number of the repository to update (or 'q' to quit): "
+
+select repo in "${repos[@]}" "All"; do
+    case $repo in
+        "All")
+            echo "Updating all repositories..."
+            for r in "${repos[@]}"; do
+                echo "--- Pulling updates for $r ---"
+                git -C "$r" pull
+                echo "-----------------------------------"
+            done
+            # Clear the pending updates file after updating all
+            > "$PENDING_UPDATES_FILE"
+            echo "✅ All updates applied."
+            break
+            ;;
+        "")
+            if [[ "$REPLY" == "q" ]]; then
+                echo "Exiting without updating."
+                break
+            fi
+            echo "Invalid selection. Please try again."
+            ;;
+        "q")
+            echo "Exiting without updating."
+            break
+            ;;
+        *)
+            echo "--- Pulling updates for $repo ---"
+            git -C "$repo" pull
+            echo "-----------------------------------"
+            # Remove the updated repo from the list
+            grep -v -x "$repo" "$PENDING_UPDATES_FILE" > "$PENDING_UPDATES_FILE.tmp" && mv "$PENDING_UPDATES_FILE.tmp" "$PENDING_UPDATES_FILE"
+            echo "✅ Update applied for $repo."
+            # Check if more updates are pending
+            if [ -s "$PENDING_UPDATES_FILE" ]; then
+                 echo "Remaining updates are still pending."
+            else
+                 echo "All repositories are now up-to-date."
+            fi
+            break
+            ;;
+    esac
+done
